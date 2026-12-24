@@ -24,62 +24,7 @@ int function1(int a, int b)
 }
 
 
-
-char block_L[4][4] =
-{
-    {0,0,0,0},
-    {0,1,0,0},
-    {0,1,1,1},
-    {0,0,0,0}
-};
-
-
-
-void make_block(int x, int y)
-{
-    for (int j = 0; j < 4; j++)
-    {
-        for (int i = 0; i < 4; i++)
-        {
-            if (block_L[j][i] == 1)
-            {
-                gotoxy(i + x, j + y);
-                printf("*");
-            }
-            else if (block_L[j][i] == 0)
-            {
-                gotoxy(i + x, j + y);
-                printf("-");
-            }
-        }
-    }
-}
-
-
-
-void delete_block(int x, int y)
-{
-    for (int j = 0; j < 4; j++)
-    {
-        for (int i = 0; i < 4; i++)
-        {
-            if (block_L[j][i] == 1)
-            {
-                gotoxy(i + x, j + y);
-                printf(" ");
-            }
-            else if (block_L[j][i] == 0)
-            {
-                gotoxy(i + x, j + y);
-                printf(" ");
-            }
-        }
-    }
-}
-
-
-
-void main()
+void func()
 {
     //function();
     //int aa = function1(3, 2);
@@ -132,15 +77,137 @@ void main()
         Sleep(300);
     }*/
 
+}
+
+char background[22][12] =
+{
+    {1,1,1,1,1,1,1,1,1,1,1,1},
+    {1,0,0,0,0,0,0,0,0,0,0,1},
+    {1,0,0,0,0,0,0,0,0,0,0,1},
+    {1,0,0,0,0,0,0,0,0,0,0,1},
+    {1,0,0,0,0,0,0,0,0,0,0,1},
+    {1,0,0,0,0,0,0,0,0,0,0,1},
+    {1,0,0,0,0,0,0,0,0,0,0,1},
+    {1,0,0,0,0,0,0,0,0,0,0,1},
+    {1,0,0,0,0,0,0,0,0,0,0,1},
+    {1,0,0,0,0,0,0,0,0,0,0,1},
+    {1,0,0,0,0,0,0,0,0,0,0,1},
+    {1,0,0,0,0,0,0,0,0,0,0,1},
+    {1,0,0,0,0,0,0,0,0,0,0,1},
+    {1,0,0,0,0,0,0,0,0,0,0,1},
+    {1,0,0,0,0,0,0,0,0,0,0,1},
+    {1,0,0,0,0,0,0,0,0,0,0,1},
+    {1,0,0,0,0,0,0,0,0,0,0,1},
+    {1,0,0,0,0,0,0,0,0,0,0,1},
+    {1,0,0,0,0,0,0,0,0,0,0,1},
+    {1,0,0,0,0,0,0,0,0,0,0,1},
+    {1,0,0,0,0,0,0,0,0,0,0,1},
+    {1,1,1,1,1,1,1,1,1,1,1,1}
+};
+
+char block_L[4][4] =
+{
+    {0,0,0,0},
+    {0,1,0,0},
+    {0,1,1,1},
+    {0,0,0,0}
+};
 
 
-    make_block(0,0);
-    Sleep(1000);
+void make_background()
+{
+    for (int j = 0; j < 22; j++)
+    {
+        for (int i = 0; i < 12; i++)
+        {
+            if (background[j][i] == 1)
+            {
+                gotoxy(i, j);
+                printf("*");
+            }
+            else if (background[j][i] == 0)
+            {
+                gotoxy(i, j);
+                printf("-");
+            }
+        }
+    }
+}
 
-    delete_block(0,0);
-    make_block(0, 1);
+
+void make_block(int x, int y)
+{
+    for (int j = 0; j < 4; j++)
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            if (block_L[j][i] == 1)
+            {
+                gotoxy(i + x, j + y);
+                printf("*");
+            }
+            else if (block_L[j][i] == 0)
+            {
+                gotoxy(i + x, j + y);
+                printf("-");
+            }
+        }
+    }
+}
 
 
-	while (1);
+
+void delete_block(int x, int y)
+{
+    for (int j = 0; j < 4; j++)
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            if (block_L[j][i] == 1)
+            {
+                gotoxy(i + x, j + y);
+                printf("-");
+            }
+            else if (block_L[j][i] == 0)
+            {
+                gotoxy(i + x, j + y);
+                printf("-");
+            }
+        }
+    }
+}
+
+int x = 3;
+int y = 1;
+
+
+void main()
+{
+    //------------------------------
+    //func();
+    //------------------------------
+    //for (int i = 0; i < 10; i++)
+    //{
+    //    make_block(0, i);
+    //    Sleep(1000);
+    //    delete_block(0, i);
+    //}
+    //------------------------------
+
+    make_background();
+
+    //make_block(x, y);
+
+    while (1)
+    {   
+        delete_block(x, y);
+        y++;
+        make_block(x, y);
+
+        Sleep(1000);
+    }
+
+
+
 
 }
