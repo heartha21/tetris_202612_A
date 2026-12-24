@@ -8,11 +8,137 @@ void gotoxy(int x, int y) {
     SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), Pos);
 }
 
+
+void function()
+{
+    printf("haha \n");
+}
+
+int a = 3;
+int function1(int a, int b)
+{
+    printf("haha = %d, %d \n", a, b);
+    int c = a + b;
+
+    return c;
+}
+
+
+
+char block_L[4][4] =
+{
+    {0,0,0,0},
+    {0,1,0,0},
+    {0,1,1,1},
+    {0,0,0,0}
+};
+
+
+
+void make_block(int x, int y)
+{
+    for (int j = 0; j < 4; j++)
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            if (block_L[j][i] == 1)
+            {
+                gotoxy(i + x, j + y);
+                printf("*");
+            }
+            else if (block_L[j][i] == 0)
+            {
+                gotoxy(i + x, j + y);
+                printf("-");
+            }
+        }
+    }
+}
+
+
+
+void delete_block(int x, int y)
+{
+    for (int j = 0; j < 4; j++)
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            if (block_L[j][i] == 1)
+            {
+                gotoxy(i + x, j + y);
+                printf(" ");
+            }
+            else if (block_L[j][i] == 0)
+            {
+                gotoxy(i + x, j + y);
+                printf(" ");
+            }
+        }
+    }
+}
+
+
+
 void main()
 {
-    gotoxy(10, 5); // x:10, y:5 좌표로 커서 이동
+    //function();
+    //int aa = function1(3, 2);
+    //printf("aa = %d \n", aa);
 
-	printf("haha \n");
+    //Sleep(2000);
+
+
+////    gotoxy(0, 0);
+//    printf("*");
+//
+//    Sleep(300);
+//    printf("*");
+//
+//    Sleep(300);
+//    printf("*");
+//
+//    Sleep(300);
+//    printf("*");
+//
+//    Sleep(300);
+//    printf("*");
+//
+//
+//    //---------------------------
+//    Sleep(300);
+//    printf("\b");
+//    printf(" ");
+//
+//    Sleep(300);
+//    printf("\b\b");
+//    printf(" ");
+
+    //---------------------------
+   /* for (int i = 0; i < 5; i++)
+    {
+        gotoxy(i, 0);
+
+        printf("*");
+
+        Sleep(300);
+    }
+
+    for (int i = 0; i < 5; i++)
+    {
+        gotoxy(4-i, 0);
+
+        printf(" ");
+
+        Sleep(300);
+    }*/
+
+
+
+    make_block(0,0);
+    Sleep(1000);
+
+    delete_block(0,0);
+    make_block(0, 1);
 
 
 	while (1);
