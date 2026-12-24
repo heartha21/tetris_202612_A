@@ -1,5 +1,7 @@
 #include<stdio.h>
 #include <windows.h> // API 사용을 위한 헤더
+#include <conio.h>
+
 
 void gotoxy(int x, int y) {
     COORD Pos; // 커서의 좌표를 저장하는 구조체
@@ -7,6 +9,12 @@ void gotoxy(int x, int y) {
     Pos.Y = y;
     SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), Pos);
 }
+
+void setcolor(int text_color, int bg_color)
+{
+    SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), text_color + (bg_color << 4));
+}
+
 
 
 void function()
@@ -89,7 +97,7 @@ char background[22][12] =
     {1,0,0,0,0,0,0,0,0,0,0,1},
     {1,0,0,0,0,0,0,0,0,0,0,1},
     {1,0,0,0,0,0,0,0,0,0,0,1},
-    {1,0,0,0,0,0,0,0,0,0,0,1},
+    {1,0,0,0,0,1,0,0,0,0,0,1},
     {1,0,0,0,0,0,0,0,0,0,0,1},
     {1,0,0,0,0,0,0,0,0,0,0,1},
     {1,0,0,0,0,0,0,0,0,0,0,1},
@@ -146,11 +154,11 @@ void make_block(int x, int y)
                 gotoxy(i + x, j + y);
                 printf("*");
             }
-            else if (block_L[j][i] == 0)
-            {
-                gotoxy(i + x, j + y);
-                printf("-");
-            }
+            //else if (block_L[j][i] == 0)
+            //{
+            //    gotoxy(i + x, j + y);
+            //    printf("-");
+            //}
         }
     }
 }
@@ -168,21 +176,48 @@ void delete_block(int x, int y)
                 gotoxy(i + x, j + y);
                 printf("-");
             }
-            else if (block_L[j][i] == 0)
-            {
-                gotoxy(i + x, j + y);
-                printf("-");
-            }
+            //else if (block_L[j][i] == 0)
+            //{
+            //    gotoxy(i + x, j + y);
+            //    printf("-");
+            //}
         }
     }
 }
 
+
+int overlap_check(int x, int y)
+{
+    int overlap_count = 0;
+
+    for (int j = 0; j < 4; j++)
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            if (block_L[j][i] == 1 && background[j+y][i+x] == 1)
+            {
+                overlap_count++;
+            }
+        }
+    }
+
+    gotoxy(1, 25);
+    printf("overlap_count = %d ", overlap_count);
+
+    return overlap_count;
+}
+
+
+
 int x = 3;
 int y = 1;
+int count = 0;
 
 
 void main()
 {
+
+
     //------------------------------
     //func();
     //------------------------------
@@ -198,13 +233,59 @@ void main()
 
     //make_block(x, y);
 
-    while (1)
-    {   
-        delete_block(x, y);
-        y++;
-        make_block(x, y);
 
-        Sleep(1000);
+
+    while (1)
+    {
+        //----------------------------------
+        if (_kbhit()) 
+        {
+            char key = _getch();
+
+            if (key == 'a')
+            {
+                delete_block(x, y);
+                x--;
+                make_block(x, y);
+            }
+            else if (key == 'd')
+            {
+                delete_block(x, y);
+                x++;
+                make_block(x, y);
+            }
+            else if (key == 's')
+            {
+                delete_block(x, y);
+                y++;
+                make_block(x, y);
+            }
+            else if (key == 'w')
+            {
+                delete_block(x, y);
+                y--;
+                make_block(x, y);
+            }
+        }
+        //----------------------------------
+        if (count == 100)
+        {
+            count = 0;
+
+
+            //if (y < 18)
+            {
+                delete_block(x, y);
+                y++;
+                make_block(x, y);
+            }
+
+            overlap_check(x, y);
+        }
+        //----------------------------------
+        count++;
+        Sleep(10);
+        //----------------------------------
     }
 
 
