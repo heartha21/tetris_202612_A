@@ -152,6 +152,7 @@ void make_block(int x, int y)
             if (block_L[j][i] == 1)
             {
                 gotoxy(i + x, j + y);
+                setcolor(4, 0);  // red color
                 printf("*");
             }
             //else if (block_L[j][i] == 0)
@@ -174,6 +175,7 @@ void delete_block(int x, int y)
             if (block_L[j][i] == 1)
             {
                 gotoxy(i + x, j + y);
+                setcolor(7, 0);  // gray color
                 printf("-");
             }
             //else if (block_L[j][i] == 0)
@@ -185,7 +187,7 @@ void delete_block(int x, int y)
     }
 }
 
-
+//setcolor(7, 0);  // blue color
 int overlap_check(int x, int y)
 {
     int overlap_count = 0;
