@@ -123,6 +123,18 @@ void func2(int a)
 }
 
 
+
+
+
+int x = 3;
+int y = 1;
+int count = 0;
+int rotate = 0;
+int which_block = 0;
+
+
+
+
 char background[22][12] =
 {
     {1,1,1,1,1,1,1,1,1,1,1,1},
@@ -157,7 +169,38 @@ char background[22][12] =
 //    {0,0,0,0}
 //};
 
-char block_L[4][4][4] = {
+// 3차원 배열 : block_L[회전][가로줄][세로줄]
+//char block_L[4][4][4] = {
+//    {
+//        {0,0,0,0},
+//        {0,1,0,0},
+//        {0,1,1,1},
+//        {0,0,0,0}
+//    },
+//    {
+//        {0,0,0,0},
+//        {0,1,1,0},
+//        {0,1,0,0},
+//        {0,1,0,0}
+//    },
+//    {
+//        {0,0,0,0},
+//        {1,1,1,0},
+//        {0,0,1,0},
+//        {0,0,0,0}
+//    },
+//    {
+//        {0,0,1,0},
+//        {0,0,1,0},
+//        {0,1,1,0},
+//        {0,0,0,0}
+//    }};
+
+
+// 4차원 배열 : block_L[블락종류][회전][가로줄][세로줄]
+char block[2][4][4][4] = {
+// 블락 L    
+{
     {
         {0,0,0,0},
         {0,1,0,0},
@@ -181,14 +224,37 @@ char block_L[4][4][4] = {
         {0,0,1,0},
         {0,1,1,0},
         {0,0,0,0}
-    }};
+    } 
+},
 
-
-
-int x = 3;
-int y = 1;
-int count = 0;
-int rotate = 0;
+// 블락 ㅁ
+{
+    {
+        {0,0,0,0},
+        {0,1,1,0},
+        {0,1,1,0},
+        {0,0,0,0}
+    },
+    {
+        {0,0,0,0},
+        {0,1,1,0},
+        {0,1,1,0},
+        {0,0,0,0}
+    },
+    {
+        {0,0,0,0},
+        {0,1,1,0},
+        {0,1,1,0},
+        {0,0,0,0}
+    },
+    {
+        {0,0,0,0},
+        {0,1,1,0},
+        {0,1,1,0},
+        {0,0,0,0}
+    }
+}
+};
 
 
 
@@ -252,13 +318,13 @@ void make_block(int x, int y) // x, y : 백그라운드에서 블락 제일 왼쪽/위를 가리�
     {
         for (int i = 0; i < 4; i++) // i : 세로줄 출력
         {
-            if (block_L[rotate][j][i] == 1)
+            if (block[which_block][rotate][j][i] == 1)
             {
                 gotoxy(i + x, j + y);
                 setcolor(4, 0);  // red color
                 printf("*");
             }
-            //else if (block_L[rotate][j][i] == 0)
+            //else if (block[which_block][rotate][j][i] == 0)
             //{
             //    gotoxy(i + x, j + y);
             //    printf("-");
@@ -276,7 +342,7 @@ void delete_block(int x, int y)
     {
         for (int i = 0; i < 4; i++)
         {
-            if (block_L[rotate][j][i] == 1)
+            if (block[which_block][rotate][j][i] == 1)
             {
                 if (background[j + y][i + x] != 1)
                 {
@@ -291,7 +357,7 @@ void delete_block(int x, int y)
                     printf("*");
                 }
             }
-            //else if (block_L[rotate][j][i] == 0)
+            //else if (block[which_block][rotate][j][i] == 0)
             //{
             //    gotoxy(i + x, j + y);
             //    printf("-");
@@ -309,7 +375,7 @@ int overlap_check(int x, int y)
     {
         for (int i = 0; i < 4; i++)
         {
-            if (block_L[rotate][j][i] == 1 && background[j+y][i+x] == 1)
+            if (block[which_block][rotate][j][i] == 1 && background[j+y][i+x] == 1)
             {
                 overlap_count++;
 
@@ -341,7 +407,7 @@ int overlap_check_rotate()
     {
         for (int i = 0; i < 4; i++)
         {
-            if (block_L[rotate_temp][j][i] == 1 && background[j + y][i + x] == 1)
+            if (block[which_block][rotate_temp][j][i] == 1 && background[j + y][i + x] == 1)
             {
                 overlap_count++;
             }
@@ -359,7 +425,7 @@ void insert_block(int x, int y)
     {
         for (int i = 0; i < 4; i++)
         {
-            if (block_L[rotate][j][i] == 1) // 블락값이 1 이면
+            if (block[which_block][rotate][j][i] == 1) // 블락값이 1 이면
             {
                 background[j+y][i+x] = 1; // x/y 를 기준으로 하는 i/j 위치에 값을 넣는다.
             }
@@ -418,32 +484,6 @@ void main()
     make_background();
 
     //make_block(x, y);
-
-    //int count1 = 0;
-    //while (1)
-    //{
-    //    //-----------------------------------
-    //    if (_kbhit())
-    //    {
-    //        char key = _getch();
-
-    //        if (key == 'a')
-    //        {
-    //            printf("char is 'a'... \n");
-    //        }
-    //    }
-    //    //-----------------------------------
-    //    if (count1 == 100)
-    //    {
-    //        count1 = 0;
-    //        printf("haha \n");
-    //    }
-    //    //-----------------------------------
-    //    count1++;  // (count1++) == (count = count + 1) != (count1 + 1)
-    //    Sleep(10);
-    //    //-----------------------------------
-    //}
-
 
     while (1)
     {
@@ -515,16 +555,27 @@ void main()
             }
             else // 블락이 바닥에 닿았을 때 블락을 새로 내린다.
             {
+                //----------------------
                 insert_block(x, y);  // background 에 블락값을 넣는다.
                 make_background_value();  // 백그운드 값을 출력한다.
-
+                //----------------------
+                // 각 라인을 체크하여 10개가 찼으면 그 줄을 지우고 내린다.
                 for (int i = 1; i < 21; i++)
                 {
                     line_check(i); // 20번 줄이 모두 찼는지 체크한다.
                 }                              
-
+                //----------------------
+                // 새로 내리기 위한 초기화 작업.
                 x = 3;
                 y = 1;
+                rotate = 0;
+
+                which_block++;
+                if (which_block == 2)
+                {
+                    which_block = 0;
+                }
+                //----------------------
             }
             //-----------------
             
