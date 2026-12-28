@@ -326,6 +326,32 @@ int overlap_check(int x, int y)
     return overlap_count;
 }
 
+int overlap_check_rotate()
+{
+    int overlap_count = 0;
+    int rotate_temp = rotate;
+
+    rotate_temp++;
+    if (rotate_temp == 4)
+    {
+        rotate_temp = 0;
+    }
+
+    for (int j = 0; j < 4; j++)
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            if (block_L[rotate_temp][j][i] == 1 && background[j + y][i + x] == 1)
+            {
+                overlap_count++;
+            }
+        }
+    }
+
+    return overlap_count;
+}
+
+
 // insert_block : 블락값 1을 백그라운드 배열에 집어넣는다.
 void insert_block(int x, int y)
 {
@@ -458,15 +484,21 @@ void main()
             }
             else if (key == 'w')
             {
-                delete_block(x, y);
 
-                rotate++;
-                if (rotate == 4)
+            }
+            else if (key == 'r')
+            {
+                int overlap_count = overlap_check_rotate();
+                if (overlap_count == 0)
                 {
-                    rotate = 0;
+                    delete_block(x, y);
+                    rotate++;
+                    if (rotate == 4)
+                    {
+                        rotate = 0;
+                    }
+                    make_block(x, y);
                 }
-
-                make_block(x, y);
             }
         }
         //----------------------------------
