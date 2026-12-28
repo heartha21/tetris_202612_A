@@ -178,6 +178,38 @@ void make_background()
     }
 }
 
+void make_background_value()
+{
+    for (int j = 0; j < 22; j++)
+    {
+        for (int i = 0; i < 12; i++)
+        {
+            if (background[j][i] == 1)
+            {
+                if ((i > 0 && i < 11) && (j > 0 && j < 21))
+                {
+                    setcolor(4, 0);
+                    gotoxy(i + 15, j);
+                    printf("1");
+                }
+                else
+                {
+                    setcolor(7, 0);
+                    gotoxy(i + 15, j);
+                    printf("1");
+                }
+
+            }
+            else
+            {
+                setcolor(7, 0);
+                gotoxy(i + 15, j);
+                printf("0");
+            }
+        }
+    }
+}
+
 
 // 테트리스 블락을 출력하기 위한 함수
 void make_block(int x, int y) // x, y : 백그라운드에서 블락 제일 왼쪽/위를 가리키는 위치 값
@@ -260,6 +292,21 @@ int overlap_check(int x, int y)
     return overlap_count;
 }
 
+// insert_block : 블락값 1을 백그라운드 배열에 집어넣는다.
+void insert_block(int x, int y)
+{
+    for (int j = 0; j < 4; j++)
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            if (block_L[j][i] == 1) // 블락값이 1 이면
+            {
+                background[j+y][i+x] = 1; // x/y 를 기준으로 하는 i/j 위치에 값을 넣는다.
+            }
+        }
+    }
+}
+
 
 int x = 3;
 int y = 1;
@@ -321,21 +368,33 @@ void main()
 
             if (key == 'a')
             {
-                delete_block(x, y);
-                x--;
-                make_block(x, y);
+                int overlap_count = overlap_check(x-1, y);
+                if (overlap_count == 0)
+                {
+                    delete_block(x, y);
+                    x--;
+                    make_block(x, y);
+                }
             }
             else if (key == 'd')
             {
-                delete_block(x, y);
-                x++;
-                make_block(x, y);
+                int overlap_count = overlap_check(x + 1, y);
+                if (overlap_count == 0)
+                {
+                    delete_block(x, y);
+                    x++;
+                    make_block(x, y);
+                }
             }
             else if (key == 's')
             {
-                delete_block(x, y);
-                y++;
-                make_block(x, y);
+                int overlap_count = overlap_check(x, y + 1);
+                if (overlap_count == 0)
+                {
+                    delete_block(x, y);
+                    y++;
+                    make_block(x, y);
+                }
             }
             else if (key == 'w')
             {
@@ -358,6 +417,10 @@ void main()
             }
             else // 블락이 바닥에 닿았을 때 블락을 새로 내린다.
             {
+
+                insert_block(x, y);
+                make_background_value();
+
                 x = 3;
                 y = 1;
             }
