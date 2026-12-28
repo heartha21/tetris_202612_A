@@ -87,6 +87,44 @@ void func()
 
 }
 
+
+
+// bit : 1 과 0 => 8 bit(1 1 1 1_0 0 0 0) -> 1 byte -> 헥사(0xf0) : 16 bit
+// 32bit 기준 (변수통 : 변수를 담는 공간 - 메모리) => char : 1 byte , short : 2 byte, int : 4 byte
+char aaa = 3;
+char bbb = 5;
+char aaa_array[3] = { 1,2,3 }; // aaa_array[0] == 1, aaa_array[1] == 2, aaa_array[2] == 3
+
+void func2(int a)
+{
+    // %d :정수, %c :문자, %s:문자열, %x:헥사, %p:포인터
+    // \n : 줄내리기, \r:캐리지리턴, \b:back, \t: tap
+    printf("aaa_array[0] = %d, %d \n", aaa_array[0], a);
+
+    // 
+    //for(a,b,c)
+    //{
+    //  d;
+    //}
+    // a : 초기값, b : 조건, c : 증감, d : 실행 : a -> b -> d, c -> b -> d, c -> b -> d, ...
+    for (int i = 0; i < 3; i++)
+    {
+        if (i == 1)  // == , !=, >=, <= , >, < , &&, ||
+        {
+            printf("if : aaa_array[%d] = %d \n", i, aaa_array[i]);
+        }
+        else
+        {
+            printf("else : aaa_array[%d] = %d \n", i, aaa_array[i]);
+        }
+    }
+
+    while (1);
+}
+
+
+
+
 char background[22][12] =
 {
     {1,1,1,1,1,1,1,1,1,1,1,1},
@@ -210,7 +248,6 @@ int overlap_check(int x, int y)
 }
 
 
-
 int x = 3;
 int y = 1;
 int count = 0;
@@ -218,10 +255,11 @@ int count = 0;
 
 void main()
 {
-
+    
 
     //------------------------------
     //func();
+    //func2(3);
     //------------------------------
     //for (int i = 0; i < 10; i++)
     //{
