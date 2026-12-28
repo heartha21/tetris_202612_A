@@ -144,18 +144,52 @@ char background[22][12] =
     {1,0,0,0,0,0,0,0,0,0,0,1},
     {1,0,0,0,0,0,0,0,0,0,0,1},
     {1,0,0,0,0,0,0,0,0,0,0,1},
-    {1,0,0,0,0,0,0,0,0,0,0,1},
-    {1,0,0,0,0,0,0,0,0,0,0,1},
+    {1,1,1,0,0,0,1,1,1,1,1,1},
+    {1,1,1,1,1,0,1,1,1,1,1,1},
     {1,1,1,1,1,1,1,1,1,1,1,1}
 };
 
-char block_L[4][4] =
-{
-    {0,0,0,0},
-    {0,1,0,0},
-    {0,1,1,1},
-    {0,0,0,0}
-};
+//char block_L[4][4] =
+//{
+//    {0,0,0,0},
+//    {0,1,0,0},
+//    {0,1,1,1},
+//    {0,0,0,0}
+//};
+
+char block_L[4][4][4] = {
+    {
+        {0,0,0,0},
+        {0,1,0,0},
+        {0,1,1,1},
+        {0,0,0,0}
+    },
+    {
+        {0,0,0,0},
+        {0,1,1,0},
+        {0,1,0,0},
+        {0,1,0,0}
+    },
+    {
+        {0,0,0,0},
+        {1,1,1,0},
+        {0,0,1,0},
+        {0,0,0,0}
+    },
+    {
+        {0,0,1,0},
+        {0,0,1,0},
+        {0,1,1,0},
+        {0,0,0,0}
+    }};
+
+
+
+int x = 3;
+int y = 1;
+int count = 0;
+int rotate = 0;
+
 
 
 void make_background()
@@ -218,13 +252,13 @@ void make_block(int x, int y) // x, y : 백그라운드에서 블락 제일 왼쪽/위를 가리�
     {
         for (int i = 0; i < 4; i++) // i : 세로줄 출력
         {
-            if (block_L[j][i] == 1)
+            if (block_L[rotate][j][i] == 1)
             {
                 gotoxy(i + x, j + y);
                 setcolor(4, 0);  // red color
                 printf("*");
             }
-            //else if (block_L[j][i] == 0)
+            //else if (block_L[rotate][j][i] == 0)
             //{
             //    gotoxy(i + x, j + y);
             //    printf("-");
@@ -242,7 +276,7 @@ void delete_block(int x, int y)
     {
         for (int i = 0; i < 4; i++)
         {
-            if (block_L[j][i] == 1)
+            if (block_L[rotate][j][i] == 1)
             {
                 if (background[j + y][i + x] != 1)
                 {
@@ -257,7 +291,7 @@ void delete_block(int x, int y)
                     printf("*");
                 }
             }
-            //else if (block_L[j][i] == 0)
+            //else if (block_L[rotate][j][i] == 0)
             //{
             //    gotoxy(i + x, j + y);
             //    printf("-");
@@ -275,7 +309,7 @@ int overlap_check(int x, int y)
     {
         for (int i = 0; i < 4; i++)
         {
-            if (block_L[j][i] == 1 && background[j+y][i+x] == 1)
+            if (block_L[rotate][j][i] == 1 && background[j+y][i+x] == 1)
             {
                 overlap_count++;
 
@@ -299,7 +333,7 @@ void insert_block(int x, int y)
     {
         for (int i = 0; i < 4; i++)
         {
-            if (block_L[j][i] == 1) // 블락값이 1 이면
+            if (block_L[rotate][j][i] == 1) // 블락값이 1 이면
             {
                 background[j+y][i+x] = 1; // x/y 를 기준으로 하는 i/j 위치에 값을 넣는다.
             }
@@ -308,10 +342,36 @@ void insert_block(int x, int y)
 }
 
 
-int x = 3;
-int y = 1;
-int count = 0;
+void line_check(int line_num)
+{
+    int block_number_in_line = 0;
 
+    // 20번줄(line_num) 10 개를 체크해서 별이 몇 개인지 counting 한다.
+    for (int i = 0; i < 10; i++)
+    {
+        if (background[line_num][i + 1] == 1)
+        {
+            block_number_in_line++;
+        }
+    }
+
+    if (block_number_in_line == 10)  // 만약에 한 줄에 별이 모두 차 있으면
+    {
+        // 그 줄(20번줄) 위의 모든 줄을 copy 한다.(19 번줄->20 번줄, 18번줄->19번줄, ...) 
+        for (int j = line_num; j > 1; j--)
+        {
+            // 위(19번)의 줄의 10개 값을 아래 줄(20번줄)에 모두 복사한다. 
+            for (int i = 0; i < 10; i++)
+            {
+                background[j][i + 1] = background[j-1][i + 1];
+            }
+        }
+
+        // 백그라운드와 백그라운드 값을 다시 업데이트한다.
+        make_background();
+        make_background_value();
+    }
+}
 
 void main()
 {
@@ -399,7 +459,13 @@ void main()
             else if (key == 'w')
             {
                 delete_block(x, y);
-                y--;
+
+                rotate++;
+                if (rotate == 4)
+                {
+                    rotate = 0;
+                }
+
                 make_block(x, y);
             }
         }
@@ -417,9 +483,10 @@ void main()
             }
             else // 블락이 바닥에 닿았을 때 블락을 새로 내린다.
             {
+                insert_block(x, y);  // background 에 블락값을 넣는다.
+                make_background_value();  // 백그운드 값을 출력한다.
 
-                insert_block(x, y);
-                make_background_value();
+                line_check(20); // 20번 줄이 모두 찼는지 체크한다.
 
                 x = 3;
                 y = 1;
