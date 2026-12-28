@@ -1,10 +1,10 @@
 #include<stdio.h>
-#include <windows.h> // API 사용을 위한 헤더
+#include <windows.h> 
 #include <conio.h>
 
 
 void gotoxy(int x, int y) {
-    COORD Pos; // 커서의 좌표를 저장하는 구조체
+    COORD Pos;
     Pos.X = x;
     Pos.Y = y;
     SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), Pos);
@@ -123,8 +123,6 @@ void func2(int a)
 }
 
 
-
-
 char background[22][12] =
 {
     {1,1,1,1,1,1,1,1,1,1,1,1},
@@ -135,7 +133,7 @@ char background[22][12] =
     {1,0,0,0,0,0,0,0,0,0,0,1},
     {1,0,0,0,0,0,0,0,0,0,0,1},
     {1,0,0,0,0,0,0,0,0,0,0,1},
-    {1,0,0,0,0,1,0,0,0,0,0,1},
+    {1,0,0,0,0,0,0,0,0,0,0,1},
     {1,0,0,0,0,0,0,0,0,0,0,1},
     {1,0,0,0,0,0,0,0,0,0,0,1},
     {1,0,0,0,0,0,0,0,0,0,0,1},
@@ -162,16 +160,16 @@ char block_L[4][4] =
 
 void make_background()
 {
-    for (int j = 0; j < 22; j++)
+    for (int j = 0; j < 22; j++) // j : background 가로 22 줄을 실행하기 위한 for문  
     {
-        for (int i = 0; i < 12; i++)
+        for (int i = 0; i < 12; i++) // i : background 세로 12줄을 실행하기 위한 for문
         {
-            if (background[j][i] == 1)
+            if (background[j][i] == 1)  // background 값이 1 이면 "*"을 출력한다.
             {
                 gotoxy(i, j);
                 printf("*");
             }
-            else if (background[j][i] == 0)
+            else if (background[j][i] == 0)  // background 값이 0 이면 "-"을 출력한다.
             {
                 gotoxy(i, j);
                 printf("-");
@@ -181,11 +179,12 @@ void make_background()
 }
 
 
-void make_block(int x, int y)
+// 테트리스 블락을 출력하기 위한 함수
+void make_block(int x, int y) // x, y : 백그라운드에서 블락 제일 왼쪽/위를 가리키는 위치 값
 {
-    for (int j = 0; j < 4; j++)
+    for (int j = 0; j < 4; j++) // j : 가로줄 출력
     {
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < 4; i++) // i : 세로줄 출력
         {
             if (block_L[j][i] == 1)
             {
@@ -203,7 +202,7 @@ void make_block(int x, int y)
 }
 
 
-
+// 블락을 지우는 함수
 void delete_block(int x, int y)
 {
     for (int j = 0; j < 4; j++)
@@ -212,9 +211,18 @@ void delete_block(int x, int y)
         {
             if (block_L[j][i] == 1)
             {
-                gotoxy(i + x, j + y);
-                setcolor(7, 0);  // gray color
-                printf("-");
+                if (background[j + y][i + x] != 1)
+                {
+                    gotoxy(i + x, j + y);
+                    setcolor(7, 0);  // 7 : gray color
+                    printf("-");
+                }
+                else
+                {
+                    gotoxy(i + x, j + y);
+                    setcolor(7, 0);  // 7 : gray color
+                    printf("*");
+                }
             }
             //else if (block_L[j][i] == 0)
             //{
@@ -237,12 +245,16 @@ int overlap_check(int x, int y)
             if (block_L[j][i] == 1 && background[j+y][i+x] == 1)
             {
                 overlap_count++;
+
+                //gotoxy(i + x, j + y);
+                //setcolor(9, 0); // 9 : 밝은 blue
+                //printf("*");
             }
         }
     }
 
-    gotoxy(1, 25);
-    printf("overlap_count = %d ", overlap_count);
+    //gotoxy(1, 25);
+    //printf("overlap_count = %d ", overlap_count);
 
     return overlap_count;
 }
@@ -273,6 +285,30 @@ void main()
 
     //make_block(x, y);
 
+    //int count1 = 0;
+    //while (1)
+    //{
+    //    //-----------------------------------
+    //    if (_kbhit())
+    //    {
+    //        char key = _getch();
+
+    //        if (key == 'a')
+    //        {
+    //            printf("char is 'a'... \n");
+    //        }
+    //    }
+    //    //-----------------------------------
+    //    if (count1 == 100)
+    //    {
+    //        count1 = 0;
+    //        printf("haha \n");
+    //    }
+    //    //-----------------------------------
+    //    count1++;  // (count1++) == (count = count + 1) != (count1 + 1)
+    //    Sleep(10);
+    //    //-----------------------------------
+    //}
 
 
     while (1)
@@ -308,19 +344,24 @@ void main()
             }
         }
         //----------------------------------
-        if (count == 100)
+        if (count == 30) // 10 ms * 100 = 1000 ms(1 SEC)
         {
             count = 0;
-
-
-            //if (y < 18)
+            //-----------------
+            int overlap_count = overlap_check(x, y+1); // 임시로 아래쪽(y+1)을 overlap 이 있는지 체크한다.
+            if (overlap_count == 0) // 아래쪽이 overlap 이 없을 때 블락을 지우고 그린다.
             {
                 delete_block(x, y);
                 y++;
                 make_block(x, y);
             }
-
-            overlap_check(x, y);
+            else // 블락이 바닥에 닿았을 때 블락을 새로 내린다.
+            {
+                x = 3;
+                y = 1;
+            }
+            //-----------------
+            
         }
         //----------------------------------
         count++;
