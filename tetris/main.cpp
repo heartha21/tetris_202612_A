@@ -199,6 +199,7 @@ void make_block(int x, int y) // x, y : 백그라운드에서 블락 제일 왼쪽/위를 가리�
             //}
         }
     }
+
 }
 
 
