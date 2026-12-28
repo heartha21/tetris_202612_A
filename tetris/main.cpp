@@ -486,7 +486,10 @@ void main()
                 insert_block(x, y);  // background 에 블락값을 넣는다.
                 make_background_value();  // 백그운드 값을 출력한다.
 
-                line_check(20); // 20번 줄이 모두 찼는지 체크한다.
+                for (int i = 1; i < 21; i++)
+                {
+                    line_check(i); // 20번 줄이 모두 찼는지 체크한다.
+                }                              
 
                 x = 3;
                 y = 1;
