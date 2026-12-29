@@ -123,7 +123,7 @@ void func2(int a)
 }
 
 
-
+void caculate_score(int score);
 
 
 int x = 3;
@@ -131,12 +131,12 @@ int y = 1;
 int count = 0;
 int rotate = 0;
 int which_block = 0;
-const int block_number_counting = 3;
+const int block_number_counting = 4;
 /*char color_array[block_number_counting] = { 4,9,2,5,6,3,8 }; */
-char color_array[block_number_counting] = { 4,9,2 };
-// 4 : 어두운 빨강, 9 : 밝은 파랑, 2 : 어두운 초록, 5 : 어두운 보라, 6 : 어두운 노랑, 3 : 어두운 하늘(청록색), 8 : 어두운 회색
-
-
+// 4 : 어두운 빨강, 9 : 밝은 파랑,           2 : 어두운 초록, 5 : 어두운 보라, 
+// 6 : 어두운 노랑, 3 : 어두운 하늘(청록색), 8 : 어두운 회색
+char color_array[block_number_counting] = { 4,9,2,5 };
+int total_score = 0;
 
 
 char background[22][12] =
@@ -285,7 +285,37 @@ char block[block_number_counting][4][4][4] = {
         {0,0,0,0},
         {0,0,0,0}
     }
+},
+
+
+// 블락 ㅗ 자
+{
+    {
+        {0,0,0,0},
+        {0,0,1,0},
+        {0,1,1,1},
+        {0,0,0,0}
+    },
+    {
+        {0,0,0,0},
+        {0,1,0,0},
+        {0,1,1,0},
+        {0,1,0,0}
+    },
+    {
+        {0,0,0,0},
+        {0,0,0,0},
+        {1,1,1,0},
+        {0,1,0,0}
+    },
+    {
+        {0,0,0,0},
+        {0,1,0,0},
+        {1,1,0,0},
+        {0,1,0,0}
+    }
 }
+
 };
 
 
@@ -564,6 +594,7 @@ void line_check(int line_num)
 
     if (block_number_in_line == 10)  // 만약에 한 줄에 별이 모두 차 있으면
     {
+        //----------------------------
         // 그 줄(20번줄) 위의 모든 줄을 copy 한다.(19 번줄->20 번줄, 18번줄->19번줄, ...) 
         for (int j = line_num; j > 1; j--)
         {
@@ -573,11 +604,22 @@ void line_check(int line_num)
                 background[j][i + 1] = background[j-1][i + 1];
             }
         }
-
+        //----------------------------
         // 백그라운드와 백그라운드 값을 다시 업데이트한다.
         make_background();
         make_background_value();
+        //----------------------------
+        // 점수 : 한 줄 없앨 때 10 점 가산점.
+        total_score += 10;
+        caculate_score(total_score);
     }
+}
+
+
+void caculate_score(int score)
+{
+    gotoxy(0, 25);
+    printf("Total Score = %d", score);
 }
 
 void main()
@@ -597,6 +639,7 @@ void main()
     //------------------------------
 
     make_background();
+    caculate_score(0);
 
     //make_block(x, y);
 
