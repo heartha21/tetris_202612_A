@@ -132,7 +132,9 @@ int count = 0;
 int rotate = 0;
 int which_block = 0;
 const int block_number_counting = 3;
-
+/*char color_array[block_number_counting] = { 4,9,2,5,6,3,8 }; */
+char color_array[block_number_counting] = { 4,9,2 };
+// 4 : 어두운 빨강, 9 : 밝은 파랑, 2 : 어두운 초록, 5 : 어두운 보라, 6 : 어두운 노랑, 3 : 어두운 하늘(청록색), 8 : 어두운 회색
 
 
 
@@ -158,8 +160,8 @@ char background[22][12] =
     {1,0,0,0,0,0,0,0,0,0,0,1},
     {1,0,0,0,0,0,0,0,0,0,0,1},
     {1,0,0,0,0,0,0,0,0,0,0,1},
-    {1,1,1,0,0,0,1,1,1,1,1,1},
-    {1,1,1,1,1,0,1,1,1,1,1,1},
+    {1,0,0,0,0,0,0,0,0,0,0,1},
+    {1,0,0,0,0,0,0,0,0,0,0,1},
     {1,1,1,1,1,1,1,1,1,1,1,1}
 };
 
@@ -294,26 +296,42 @@ void make_background()
     {
         for (int i = 0; i < 12; i++) // i : background 세로 12줄을 실행하기 위한 for문
         {
-            if (background[j][i] > 0)  // background 값이 1 이면 "*"을 출력한다.
+            if (background[j][i] > 1)  // background 값이 1 이면 "*"을 출력한다.
             {
-                if (background[j][i] == 2)
-                {
-                    gotoxy(i, j);
-                    setcolor(4, 0);
-                    printf("*");
-                }
-                else if (background[j][i] == 3)
-                {
-                    gotoxy(i, j);
-                    setcolor(9, 0);
-                    printf("*");
-                }
-                else
-                {
-                    gotoxy(i, j);
-                    setcolor(7, 0);
-                    printf("*");
-                }
+                gotoxy(i, j);
+                setcolor(background[j][i], 0);
+                printf("*");
+// 
+                //if (background[j][i] == 2)
+                //{
+                //    gotoxy(i, j);
+                //    setcolor(4, 0);  // 4 : red
+                //    printf("*");
+                //}
+                //else if (background[j][i] == 3)
+                //{
+                //    gotoxy(i, j);
+                //    setcolor(9, 0);  // 9 : blue
+                //    printf("*");
+                //}
+                //else if (background[j][i] == 4)
+                //{
+                //    gotoxy(i, j);
+                //    setcolor(2, 0);  // 2 : green
+                //    printf("*");
+                //}
+                //else
+                //{
+                //    gotoxy(i, j);
+                //    setcolor(7, 0);
+                //    printf("*");
+                //}
+            }
+            else if (background[j][i] == 1)  // background 값이 0 이면 "-"을 출력한다.
+            {
+                gotoxy(i, j);
+                setcolor(7, 0);
+                printf("*");
             }
             else if (background[j][i] == 0)  // background 값이 0 이면 "-"을 출력한다.
             {
@@ -335,9 +353,28 @@ void make_background_value()
             {
                 if ((i > 0 && i < 11) && (j > 0 && j < 21))
                 {
-                    setcolor(4, 0);
+                    setcolor(background[j][i], 0);  // 4 : red
                     gotoxy(i + 15, j);
-                    printf("1");
+                    printf("%d", background[j][i]);
+
+                    //if (background[j][i] == 2)
+                    //{
+                    //    setcolor(4, 0);  // 4 : red
+                    //    gotoxy(i + 15, j);
+                    //    printf("2");
+                    //}
+                    //else if (background[j][i] == 3)
+                    //{
+                    //    setcolor(9, 0);  // 9 : blue
+                    //    gotoxy(i + 15, j);
+                    //    printf("3");
+                    //}
+                    //else if (background[j][i] == 4)
+                    //{
+                    //    setcolor(2, 0);  // 2 : green
+                    //    gotoxy(i + 15, j);
+                    //    printf("4");
+                    //}
                 }
                 else
                 {
@@ -367,8 +404,27 @@ void make_block(int x, int y) // x, y : 백그라운드에서 블락 제일 왼쪽/위를 가리�
             if (block[which_block][rotate][j][i] == 1)
             {
                 gotoxy(i + x, j + y);
-                setcolor(4, 0);  // red color
+                setcolor(color_array[which_block], 0);  // red color
                 printf("*");
+// 
+                //if (which_block == 0)
+                //{
+                //    gotoxy(i + x, j + y);
+                //    setcolor(4, 0);  // red color
+                //    printf("*");
+                //}
+                //else if (which_block == 1)
+                //{
+                //    gotoxy(i + x, j + y);
+                //    setcolor(9, 0);  // blue color
+                //    printf("*");
+                //}
+                //else if (which_block == 2)
+                //{
+                //    gotoxy(i + x, j + y);
+                //    setcolor(2, 0);  // green color
+                //    printf("*");
+                //}
             }
             //else if (block[which_block][rotate][j][i] == 0)
             //{
@@ -421,7 +477,7 @@ int overlap_check(int x, int y)
     {
         for (int i = 0; i < 4; i++)
         {
-            if (block[which_block][rotate][j][i] == 1 && background[j+y][i+x] == 1)
+            if (block[which_block][rotate][j][i] == 1 && background[j+y][i+x] > 0)
             {
                 overlap_count++;
 
@@ -453,7 +509,7 @@ int overlap_check_rotate(int x, int y, int rotate)
     {
         for (int i = 0; i < 4; i++)
         {
-            if (block[which_block][rotate_temp][j][i] == 1 && background[j + y][i + x] == 1)
+            if (block[which_block][rotate_temp][j][i] == 1 && background[j + y][i + x] > 1)
             {
                 overlap_count++;
             }
@@ -473,7 +529,20 @@ void insert_block(int x, int y)
         {
             if (block[which_block][rotate][j][i] == 1) // 블락값이 1 이면
             {
-                background[j+y][i+x] = 1; // x/y 를 기준으로 하는 i/j 위치에 값을 넣는다.
+                background[j + y][i + x] = color_array[which_block]; // x/y 를 기준으로 하는 i/j 위치에 값을 넣는다.
+
+                //if (which_block == 0)
+                //{
+                //    background[j + y][i + x] = 2; // x/y 를 기준으로 하는 i/j 위치에 값을 넣는다.
+                //}
+                //else if (which_block == 1)
+                //{
+                //    background[j + y][i + x] = 3; // x/y 를 기준으로 하는 i/j 위치에 값을 넣는다.
+                //}
+                //else if (which_block == 2)
+                //{
+                //    background[j + y][i + x] = 4; // x/y 를 기준으로 하는 i/j 위치에 값을 넣는다.
+                //}
             }
         }
     }
@@ -487,7 +556,7 @@ void line_check(int line_num)
     // 20번줄(line_num) 10 개를 체크해서 별이 몇 개인지 counting 한다.
     for (int i = 0; i < 10; i++)
     {
-        if (background[line_num][i + 1] == 1)
+        if (background[line_num][i + 1] > 1)
         {
             block_number_in_line++;
         }
