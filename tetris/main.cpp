@@ -131,6 +131,8 @@ int y = 1;
 int count = 0;
 int rotate = 0;
 int which_block = 0;
+const int block_number_counting = 3;
+
 
 
 
@@ -198,8 +200,8 @@ char background[22][12] =
 
 
 // 4차원 배열 : block_L[블락종류][회전][가로줄][세로줄]
-char block[2][4][4][4] = {
-// 블락 L    
+char block[block_number_counting][4][4][4] = {
+// 블락 L 
 {
     {
         {0,0,0,0},
@@ -227,7 +229,7 @@ char block[2][4][4][4] = {
     } 
 },
 
-// 블락 ㅁ
+// 블락 ㅁ 자
 {
     {
         {0,0,0,0},
@@ -251,6 +253,34 @@ char block[2][4][4][4] = {
         {0,0,0,0},
         {0,1,1,0},
         {0,1,1,0},
+        {0,0,0,0}
+    }
+},
+
+// 블락 1 자
+{
+    {
+        {0,0,1,0},
+        {0,0,1,0},
+        {0,0,1,0},
+        {0,0,1,0}
+    },
+    {
+        {0,0,0,0},
+        {0,0,0,0},
+        {1,1,1,1},
+        {0,0,0,0}
+    },
+    {
+        {0,1,0,0},
+        {0,1,0,0},
+        {0,1,0,0},
+        {0,1,0,0}
+    },
+    {
+        {0,0,0,0},
+        {1,1,1,1},
+        {0,0,0,0},
         {0,0,0,0}
     }
 }
@@ -264,14 +294,31 @@ void make_background()
     {
         for (int i = 0; i < 12; i++) // i : background 세로 12줄을 실행하기 위한 for문
         {
-            if (background[j][i] == 1)  // background 값이 1 이면 "*"을 출력한다.
+            if (background[j][i] > 0)  // background 값이 1 이면 "*"을 출력한다.
             {
-                gotoxy(i, j);
-                printf("*");
+                if (background[j][i] == 2)
+                {
+                    gotoxy(i, j);
+                    setcolor(4, 0);
+                    printf("*");
+                }
+                else if (background[j][i] == 3)
+                {
+                    gotoxy(i, j);
+                    setcolor(9, 0);
+                    printf("*");
+                }
+                else
+                {
+                    gotoxy(i, j);
+                    setcolor(7, 0);
+                    printf("*");
+                }
             }
             else if (background[j][i] == 0)  // background 값이 0 이면 "-"을 출력한다.
             {
                 gotoxy(i, j);
+                setcolor(7, 0);
                 printf("-");
             }
         }
@@ -284,7 +331,7 @@ void make_background_value()
     {
         for (int i = 0; i < 12; i++)
         {
-            if (background[j][i] == 1)
+            if (background[j][i] > 0)
             {
                 if ((i > 0 && i < 11) && (j > 0 && j < 21))
                 {
@@ -298,7 +345,6 @@ void make_background_value()
                     gotoxy(i + 15, j);
                     printf("1");
                 }
-
             }
             else
             {
@@ -392,7 +438,7 @@ int overlap_check(int x, int y)
     return overlap_count;
 }
 
-int overlap_check_rotate()
+int overlap_check_rotate(int x, int y, int rotate)
 {
     int overlap_count = 0;
     int rotate_temp = rotate;
@@ -528,7 +574,7 @@ void main()
             }
             else if (key == 'r')
             {
-                int overlap_count = overlap_check_rotate();
+                int overlap_count = overlap_check_rotate(x, y, rotate);
                 if (overlap_count == 0)
                 {
                     delete_block(x, y);
@@ -571,7 +617,7 @@ void main()
                 rotate = 0;
 
                 which_block++;
-                if (which_block == 2)
+                if (which_block == block_number_counting)
                 {
                     which_block = 0;
                 }
