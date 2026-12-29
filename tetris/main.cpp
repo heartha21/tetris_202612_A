@@ -137,6 +137,7 @@ const int block_number_counting = 4;
 // 6 : 어두운 노랑, 3 : 어두운 하늘(청록색), 8 : 어두운 회색
 char color_array[block_number_counting] = { 4,9,2,5 };
 int total_score = 0;
+int preview_block_num = 1;
 
 
 char background[22][12] =
@@ -383,7 +384,7 @@ void make_background_value()
             {
                 if ((i > 0 && i < 11) && (j > 0 && j < 21))
                 {
-                    setcolor(background[j][i], 0);  // 4 : red
+                    setcolor(background[j][i], 0);
                     gotoxy(i + 15, j);
                     printf("%d", background[j][i]);
 
@@ -622,10 +623,32 @@ void caculate_score(int score)
     printf("Total Score = %d", score);
 }
 
+
+void preview_block()
+{
+    for (int j = 0; j < 4; j++) // j : 가로줄 출력
+    {
+        for (int i = 0; i < 4; i++) // i : 세로줄 출력
+        {
+            if (block[preview_block_num][0][j][i] == 1)
+            {
+                gotoxy(30 + i, 0 + j);
+                setcolor(color_array[preview_block_num], 0);  // red color
+                printf("*");  
+            }
+            else if (block[preview_block_num][0][j][i] == 0)
+            {
+                gotoxy(30 + i, 0 + j);
+                setcolor(7, 0);  
+                printf("-");
+            }
+        }
+    }
+}
+
+
 void main()
 {
-    
-
     //------------------------------
     //func();
     //func2(3);
@@ -639,6 +662,8 @@ void main()
     //------------------------------
 
     make_background();
+    make_background_value();
+    preview_block();
     caculate_score(0);
 
     //make_block(x, y);
@@ -727,12 +752,14 @@ void main()
                 x = 3;
                 y = 1;
                 rotate = 0;
-
-                which_block++;
-                if (which_block == block_number_counting)
+                //----------------------
+                which_block = preview_block_num;
+                preview_block_num++;
+                if (preview_block_num == block_number_counting)
                 {
-                    which_block = 0;
+                    preview_block_num = 0;
                 }
+                preview_block();
                 //----------------------
             }
             //-----------------
