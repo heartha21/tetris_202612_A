@@ -764,17 +764,17 @@ void main()
     //}
     //------------------------------
 
+    //------------------------------
     make_background();
     make_background_value();
     preview_block();
     caculate_score(0);
-    //ghost_block(x, y);
-
-    int overlap_check_for_ghost_after = find_y_for_ghost_block(x, y);
-    make_ghost_block(x, y + overlap_check_for_ghost_after);
-
-
-    //make_block(x, y);
+    //------------------------------
+    make_block(x, y);
+    ghost_block();
+    //int overlap_check_for_ghost_after = find_y_for_ghost_block(x, y);
+    //make_ghost_block(x, y + overlap_check_for_ghost_after);
+    //------------------------------
 
     while (1)
     {
@@ -793,7 +793,6 @@ void main()
 
                     delete_block(x, y);
                     x--;
-
                     ghost_block();
                     make_block(x, y);
 
@@ -814,7 +813,6 @@ void main()
 
                     delete_block(x, y);
                     x++;
-
                     ghost_block();
                     make_block(x, y);
 
@@ -852,7 +850,6 @@ void main()
                     {
                         rotate = 0;
                     }
-
                     ghost_block();
                     make_block(x, y);
                 }
