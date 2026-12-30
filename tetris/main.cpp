@@ -140,6 +140,10 @@ int total_score = 0;
 int preview_block_num = 1;
 int overlap_check_for_ghost = 1;
 
+int prev_x = 0;
+int prev_rotate = 0;
+int prev_ghost_y = 0;
+
 
 char background[22][12] =
 {
@@ -468,27 +472,14 @@ void make_block(int x, int y) // x, y : 백그라운드에서 블락 제일 왼쪽/위를 가리�
 
 }
 
-void make_ghost_block(int x, int y) // x, y : 백그라운드에서 블락 제일 왼쪽/위를 가리키는 위치 값
-{
-    for (int j = 0; j < 4; j++) // j : 가로줄 출력
-    {
-        for (int i = 0; i < 4; i++) // i : 세로줄 출력
-        {
-            if (block[which_block][rotate][j][i] == 1)
-            {
-                gotoxy(i + x, j + y);
-                setcolor(8, 0);  // red color
-                printf("*");   
-            }
-
-        }
-    }
-}
-
 
 // 블락을 지우는 함수
 void delete_block(int x, int y)
 {
+    // 현재 x 값을 이전 x 값으로 사용하기 위해서 저장해 둔다.
+    prev_x = x;
+    prev_rotate = rotate;
+
     for (int j = 0; j < 4; j++)
     {
         for (int i = 0; i < 4; i++)
@@ -518,6 +509,26 @@ void delete_block(int x, int y)
 }
 
 
+void make_ghost_block(int x, int y) // x, y : 백그라운드에서 블락 제일 왼쪽/위를 가리키는 위치 값
+{
+    prev_ghost_y = y;
+
+    for (int j = 0; j < 4; j++) // j : 가로줄 출력
+    {
+        for (int i = 0; i < 4; i++) // i : 세로줄 출력
+        {
+            if (block[which_block][rotate][j][i] == 1)
+            {
+                gotoxy(i + x, j + y);
+                setcolor(8, 0);  // red color
+                printf("*");
+            }
+
+        }
+    }
+}
+
+
 // 블락을 지우는 함수
 void delete_ghost_block(int x, int y)
 {
@@ -525,7 +536,7 @@ void delete_ghost_block(int x, int y)
     {
         for (int i = 0; i < 4; i++)
         {
-            if (block[which_block][rotate][j][i] == 1)
+            if (block[which_block][prev_rotate][j][i] == 1)
             {
                 if (background[j + y][i + x] == 0)
                 {
@@ -731,6 +742,14 @@ void insert_line()
 }
 
 
+void ghost_block()
+{
+    delete_ghost_block(prev_x, prev_ghost_y);
+    int overlap_check_for_ghost_after = find_y_for_ghost_block(x, y);
+    make_ghost_block(x, y + overlap_check_for_ghost_after);
+}
+
+
 void main()
 {
     //------------------------------
@@ -769,15 +788,19 @@ void main()
                 int overlap_count = overlap_check(x-1, y);
                 if (overlap_count == 0)
                 {
-                    int overlap_check_for_ghost_before = find_y_for_ghost_block(x, y);
-                    delete_ghost_block(x, y + overlap_check_for_ghost_before);
+                    //int overlap_check_for_ghost_before = find_y_for_ghost_block(x, y);
+                    //delete_ghost_block(x, y + overlap_check_for_ghost_before);
 
                     delete_block(x, y);
                     x--;
+
+                    ghost_block();
                     make_block(x, y);
 
-                    int overlap_check_for_ghost_after = find_y_for_ghost_block(x, y);
-                    make_ghost_block(x, y + overlap_check_for_ghost_after);
+                    //ghost_block();
+                    //delete_ghost_block(prev_x, prev_ghost_y);
+                    //int overlap_check_for_ghost_after = find_y_for_ghost_block(x, y);
+                    //make_ghost_block(x, y + overlap_check_for_ghost_after);
                     
                 }
             }
@@ -786,15 +809,19 @@ void main()
                 int overlap_count = overlap_check(x + 1, y);
                 if (overlap_count == 0)
                 {
-                    int overlap_check_for_ghost_before = find_y_for_ghost_block(x, y);
-                    delete_ghost_block(x, y + overlap_check_for_ghost_before);
+                    //int overlap_check_for_ghost_before = find_y_for_ghost_block(x, y);
+                    //delete_ghost_block(x, y + overlap_check_for_ghost_before);
 
                     delete_block(x, y);
                     x++;
+
+                    ghost_block();
                     make_block(x, y);
 
-                    overlap_check_for_ghost_after = find_y_for_ghost_block(x, y);
-                    make_ghost_block(x, y + overlap_check_for_ghost_after);
+                    //ghost_block();
+                    //delete_ghost_block(prev_x, prev_ghost_y);
+                    //overlap_check_for_ghost_after = find_y_for_ghost_block(x, y);
+                    //make_ghost_block(x, y + overlap_check_for_ghost_after);
                 }
             }
             else if (key == 's')
@@ -813,8 +840,8 @@ void main()
             }
             else if (key == 'r')
             {
-                int overlap_check_for_ghost_before = find_y_for_ghost_block(x, y);
-                delete_ghost_block(x, y + overlap_check_for_ghost_before);
+                //int overlap_check_for_ghost_before = find_y_for_ghost_block(x, y);
+                //delete_ghost_block(x, y + overlap_check_for_ghost_before);
 
                 int overlap_count = overlap_check_rotate(x, y, rotate);
                 if (overlap_count == 0)
@@ -825,11 +852,15 @@ void main()
                     {
                         rotate = 0;
                     }
+
+                    ghost_block();
                     make_block(x, y);
                 }
 
-                int overlap_check_for_ghost_after = find_y_for_ghost_block(x, y);
-                make_ghost_block(x, y + overlap_check_for_ghost_after);
+                //ghost_block();
+                //delete_ghost_block(prev_x, prev_ghost_y);
+                //int overlap_check_for_ghost_after = find_y_for_ghost_block(x, y);
+                //make_ghost_block(x, y + overlap_check_for_ghost_after);
             }
             else if (key == ' ')
             {
@@ -887,6 +918,7 @@ void main()
                 y = 1;
                 rotate = 0;
                 //----------------------
+                // preview block 과 현재 블락의 인덱스 값을 생성한다.
                 which_block = preview_block_num;
                 preview_block_num++;
                 if (preview_block_num == block_number_counting)
@@ -895,8 +927,10 @@ void main()
                 }
                 preview_block();
                 //----------------------
+                // 바닥에 닿았을 때 바로 블락을 만든다.
                 make_block(x, y);
 
+                // 바닥에 닿았을 때 바로 ghost block 을 만든다.
                 int overlap_check_for_ghost_after = find_y_for_ghost_block(x, y);
                 make_ghost_block(x, y + overlap_check_for_ghost_after);
                 //----------------------
