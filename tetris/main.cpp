@@ -3,180 +3,6 @@
 #include <conio.h>
 
 
-
-#include <string.h>
-#define _CRT_SECURE_NO_WARNINGS
-
-
-static volatile BOOL g_running = TRUE;
-HANDLE hSerial;
-
-void serial_read(const char* read_data)
-{
-    printf("read_data = %s \n", read_data);
-}
-
-DWORD WINAPI rx_thread(LPVOID param) {
-    HANDLE hSerial = (HANDLE)param;
-    char buf[256];
-    DWORD bytesRead = 0;
-
-    while (g_running) {
-        if (ReadFile(hSerial, buf, sizeof(buf) - 1, &bytesRead, NULL)) {
-            if (bytesRead > 0) {
-                buf[bytesRead] = '\0';
-                //printf("%s", buf);
-
-                serial_read(buf);
-
-                fflush(stdout);
-            }
-        }
-        else {
-            if (GetLastError() != ERROR_OPERATION_ABORTED) {
-                break;
-            }
-        }
-    }
-    return 0;
-}
-
-HANDLE open_serial(const wchar_t* portName, DWORD baudRate) {
-    wchar_t fullPath[64];
-    swprintf(fullPath, 64, L"\\\\.\\%s", portName);
-
-    HANDLE hSerial = CreateFileW(
-        fullPath,
-        GENERIC_READ | GENERIC_WRITE,
-        0,
-        NULL,
-        OPEN_EXISTING,
-        0,
-        NULL
-    );
-    if (hSerial == INVALID_HANDLE_VALUE) {
-        return INVALID_HANDLE_VALUE;
-    }
-
-    DCB dcb = { 0 };
-    dcb.DCBlength = sizeof(dcb);
-    if (!GetCommState(hSerial, &dcb)) {
-        CloseHandle(hSerial);
-        return INVALID_HANDLE_VALUE;
-    }
-
-    dcb.BaudRate = baudRate;
-    dcb.ByteSize = 8;
-    dcb.StopBits = ONESTOPBIT;
-    dcb.Parity = NOPARITY;
-    dcb.fDtrControl = DTR_CONTROL_ENABLE;
-    dcb.fRtsControl = RTS_CONTROL_ENABLE;
-
-    if (!SetCommState(hSerial, &dcb)) {
-        CloseHandle(hSerial);
-        return INVALID_HANDLE_VALUE;
-    }
-
-    COMMTIMEOUTS timeouts = { 0 };
-    timeouts.ReadIntervalTimeout = 50;
-    timeouts.ReadTotalTimeoutConstant = 50;
-    timeouts.ReadTotalTimeoutMultiplier = 10;
-    timeouts.WriteTotalTimeoutConstant = 50;
-    timeouts.WriteTotalTimeoutMultiplier = 10;
-
-    if (!SetCommTimeouts(hSerial, &timeouts)) {
-        CloseHandle(hSerial);
-        return INVALID_HANDLE_VALUE;
-    }
-
-    PurgeComm(hSerial, PURGE_RXCLEAR | PURGE_TXCLEAR);
-    return hSerial;
-}
-
-
-void serial_func_init()
-{
-    const wchar_t* port = L"COM4";
-    //DWORD baud = CBR_9600;
-    DWORD baud = CBR_115200;
-
-    hSerial = open_serial(port, baud);
-    if (hSerial == INVALID_HANDLE_VALUE) {
-        wprintf(L"포트 열기 실패: %s (에러 코드: %lu)\n", port, GetLastError());
-        return;
-    }
-    else
-    {
-        printf("COM Port Open Succeeded !! \n");
-    }
-
-    //wprintf(L"%s (%lu bps) 연결됨. 종료하려면 /exit 입력\n", port, baud);
-    wprintf(L"%s (%lu bps)\n", port, baud);
-
-    HANDLE hThread = CreateThread(NULL, 0, rx_thread, hSerial, 0, NULL);
-    if (!hThread) {
-        CloseHandle(hSerial);
-        return;
-    }
-
-    //char line[256];
-    //while (fgets(line, sizeof(line), stdin) != NULL) 
-    //{
-    //    if (strncmp(line, "/exit", 5) == 0) {
-    //        break;
-    //    }
-    //    DWORD len = (DWORD)strlen(line);
-    //    DWORD written = 0;
-    //    if (!WriteFile(hSerial, line, len, &written, NULL)) {
-    //        printf("전송 실패 (에러 코드: %lu)\n", GetLastError());
-    //    }
-    //}
-
-    ////char line[256];
-    //DWORD len = (DWORD)strlen("haha");
-    //DWORD written = 0;
-    //if (!WriteFile(hSerial, "haha", len, &written, NULL)) {
-    //    printf("전송 실패 (에러 코드: %lu)\n", GetLastError());
-    //}
-
-    //while (1);
-
-
-}
-
-void serial_write(const char* data)
-{
-    //char line[256];
-    DWORD len = (DWORD)strlen((const char* )data);
-    DWORD written = 0;
-    if (!WriteFile(hSerial, data, len, &written, NULL)) {
-        printf("serial failed (error code: %lu)\n", GetLastError());
-    }
-}
-
-
-
-void serial_func_close()
-{
-    g_running = FALSE;
-    CancelIoEx(hSerial, NULL);
-    //WaitForSingleObject(hThread, 2000);
-    //CloseHandle(hThread);
-    CloseHandle(hSerial);
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
 void gotoxy(int x, int y) {
     COORD Pos;
     Pos.X = x;
@@ -221,7 +47,7 @@ struct ghost_variable
     int prev_ghost_y;
 };
 
-//struct ghost_variable ghost_var;
+struct ghost_variable ghost_var;
 //--------------------------------
 typedef struct
 {
@@ -229,7 +55,7 @@ typedef struct
     int y;
 } position_x_y;
 
-//position_x_y pos_x_y;
+position_x_y pos_x_y;
 //--------------------------------
 typedef struct 
 {
@@ -241,16 +67,17 @@ typedef struct
     int overlap_check_for_ghost;
 }block_variable;
 
-//block_variable block_var;
+block_variable block_var;
 //--------------------------------
 typedef struct
 {
-    struct ghost_variable ghost_var;
-    position_x_y pos_x_y;
-    block_variable block_var;
+    struct ghost_variable *ghost_var_p;
+    position_x_y *pos_x_y_p;
+    block_variable *block_var_p;
 }global_variable;
 
 global_variable global_var;
+global_variable *global_var_p;
 //--------------------------------
 
 
@@ -441,10 +268,13 @@ void make_background()
     {
         for (int i = 0; i < 12; i++) // i : background 세로 12줄을 실행하기 위한 for문
         {
-            if (background[j][i] > 1)  // background 값이 1 이면 "*"을 출력한다.
+            //if (background[j][i] > 1)  // background 값이 1 이면 "*"을 출력한다.
+            //if (*(background[j] + i) > 1)  // background 값이 1 이면 "*"을 출력한다.
+            if (*(*(background + j) + i) > 1)  // background 값이 1 이면 "*"을 출력한다.
             {
                 gotoxy(i, j);
-                setcolor(background[j][i], 0);
+                /*setcolor(background[j][i], 0);*/
+                setcolor(*(*(background + j) + i), 0);
                 printf("*");
 // 
                 //if (background[j][i] == 2)
@@ -472,13 +302,13 @@ void make_background()
                 //    printf("*");
                 //}
             }
-            else if (background[j][i] == 1)  // background 값이 0 이면 "-"을 출력한다.
+            else if (*(*(background + j) + i) == 1)  // background 값이 0 이면 "-"을 출력한다.
             {
                 gotoxy(i, j);
                 setcolor(7, 0);
                 printf("*");
             }
-            else if (background[j][i] == 0)  // background 값이 0 이면 "-"을 출력한다.
+            else if (*(*(background + j) + i) == 0)  // background 값이 0 이면 "-"을 출력한다.
             {
                 gotoxy(i, j);
                 setcolor(7, 0);
@@ -494,13 +324,13 @@ void make_background_value()
     {
         for (int i = 0; i < 12; i++)
         {
-            if (background[j][i] > 0)
+            if (*(*(background + j) + i) > 0)
             {
                 if ((i > 0 && i < 11) && (j > 0 && j < 21))
                 {
-                    setcolor(background[j][i], 0);
+                    setcolor(*(*(background + j) + i), 0);
                     gotoxy(i + 15, j);
-                    printf("%d", background[j][i]);
+                    printf("%d", *(*(background + j) + i));
 
                     //if (background[j][i] == 2)
                     //{
@@ -546,10 +376,10 @@ void make_block(int x, int y) // x, y : 백그라운드에서 블락 제일 왼쪽/위를 가리�
     {
         for (int i = 0; i < 4; i++) // i : 세로줄 출력
         {
-            if (block[global_var.block_var.which_block][global_var.block_var.rotate][j][i] == 1)
+            if (block[global_var_p->block_var_p->which_block][global_var_p->block_var_p->rotate][j][i] == 1)
             {
                 gotoxy(i + x, j + y);
-                setcolor(color_array[global_var.block_var.which_block], 0);  // red color
+                setcolor(color_array[global_var_p->block_var_p->which_block], 0);  // red color
                 printf("*");
 // 
                 //if (which_block == 0)
@@ -586,16 +416,17 @@ void make_block(int x, int y) // x, y : 백그라운드에서 블락 제일 왼쪽/위를 가리�
 void delete_block(int x, int y)
 {
     // 현재 x 값을 이전 x 값으로 사용하기 위해서 저장해 둔다.
-    global_var.ghost_var.prev_x = x;
-    global_var.ghost_var.prev_rotate = global_var.block_var.rotate;
+    global_var.ghost_var_p->prev_x = x;
+    global_var.ghost_var_p->prev_rotate = global_var.block_var_p->rotate;
 
     for (int j = 0; j < 4; j++)
     {
         for (int i = 0; i < 4; i++)
         {
-            if (block[global_var.block_var.which_block][global_var.block_var.rotate][j][i] == 1)
+            if (block[global_var.block_var_p->which_block][global_var_p->block_var_p->rotate][j][i] == 1)
             {
-                if (background[j + y][i + x] != 1)
+                /*if (background[j + y][i + x] != 1)*/
+                if (*(*(background + j + y) + i + x) != 1)    
                 {
                     gotoxy(i + x, j + y);
                     setcolor(7, 0);  // 7 : gray color
@@ -620,13 +451,13 @@ void delete_block(int x, int y)
 
 void make_ghost_block(int x, int y) // x, y : 백그라운드에서 블락 제일 왼쪽/위를 가리키는 위치 값
 {
-    global_var.ghost_var.prev_ghost_y = y;
+    global_var_p->ghost_var_p->prev_ghost_y = y;
 
     for (int j = 0; j < 4; j++) // j : 가로줄 출력
     {
         for (int i = 0; i < 4; i++) // i : 세로줄 출력
         {
-            if (block[global_var.block_var.which_block][global_var.block_var.rotate][j][i] == 1)
+            if (block[global_var_p->block_var_p->which_block][global_var.block_var_p->rotate][j][i] == 1)
             {
                 gotoxy(i + x, j + y);
                 setcolor(8, 0);  // red color
@@ -645,7 +476,7 @@ void delete_ghost_block(int x, int y)
     {
         for (int i = 0; i < 4; i++)
         {
-            if (block[global_var.block_var.which_block][global_var.ghost_var.prev_rotate][j][i] == 1)
+            if (block[global_var_p->block_var_p->which_block][global_var_p->ghost_var_p->prev_rotate][j][i] == 1)
             {
                 if (background[j + y][i + x] == 0)
                 {
@@ -668,7 +499,7 @@ int overlap_check(int x, int y)
     {
         for (int i = 0; i < 4; i++)
         {
-            if (block[global_var.block_var.which_block][global_var.block_var.rotate][j][i] == 1 && background[j+y][i+x] > 0)
+            if (block[global_var_p->block_var_p->which_block][global_var_p->block_var_p->rotate][j][i] == 1 && background[j+y][i+x] > 0)
             {
                 overlap_count++;
 
@@ -700,7 +531,7 @@ int overlap_check_rotate(int x, int y, int rotate)
     {
         for (int i = 0; i < 4; i++)
         {
-            if (block[global_var.block_var.which_block][rotate_temp][j][i] == 1 && background[j + y][i + x] > 1)
+            if (block[global_var_p->block_var_p->which_block][rotate_temp][j][i] == 1 && background[j + y][i + x] > 1)
             {
                 overlap_count++;
             }
@@ -718,9 +549,9 @@ void insert_block(int x, int y)
     {
         for (int i = 0; i < 4; i++)
         {
-            if (block[global_var.block_var.which_block][global_var.block_var.rotate][j][i] == 1) // 블락값이 1 이면
+            if (block[global_var_p->block_var_p->which_block][global_var_p->block_var_p->rotate][j][i] == 1) // 블락값이 1 이면
             {
-                background[j + y][i + x] = color_array[global_var.block_var.which_block]; // x/y 를 기준으로 하는 i/j 위치에 값을 넣는다.
+                background[j + y][i + x] = color_array[global_var_p->block_var_p->which_block]; // x/y 를 기준으로 하는 i/j 위치에 값을 넣는다.
 
                 //if (which_block == 0)
                 //{
@@ -771,8 +602,8 @@ void line_check(int line_num)
         make_background_value();
         //----------------------------
         // 점수 : 한 줄 없앨 때 10 점 가산점.
-        global_var.block_var.total_score += 10;
-        caculate_score(global_var.block_var.total_score);
+        global_var_p->block_var_p->total_score += 10;
+        caculate_score(global_var_p->block_var_p->total_score);
     }
 }
 
@@ -790,13 +621,13 @@ void preview_block()
     {
         for (int i = 0; i < 4; i++) // i : 세로줄 출력
         {
-            if (block[global_var.block_var.preview_block_num][0][j][i] == 1)
+            if (block[global_var_p->block_var_p->preview_block_num][0][j][i] == 1)
             {
                 gotoxy(30 + i, 0 + j);
-                setcolor(color_array[global_var.block_var.preview_block_num], 0);  // red color
+                setcolor(color_array[global_var_p->block_var_p->preview_block_num], 0);  // red color
                 printf("*");  
             }
-            else if (block[global_var.block_var.preview_block_num][0][j][i] == 0)
+            else if (block[global_var_p->block_var_p->preview_block_num][0][j][i] == 0)
             {
                 gotoxy(30 + i, 0 + j);
                 setcolor(7, 0);  
@@ -853,22 +684,31 @@ void insert_line()
 
 void ghost_block(int x, int y)
 {
-    delete_ghost_block(global_var.ghost_var.prev_x, global_var.ghost_var.prev_ghost_y);
+    delete_ghost_block(global_var_p->ghost_var_p->prev_x, global_var_p->ghost_var_p->prev_ghost_y);
     int overlap_check_for_ghost_after = find_y_for_ghost_block(x, y);
     make_ghost_block(x, y + overlap_check_for_ghost_after);
 }
 
 void init_func()
 {
-    global_var.pos_x_y.x = 3;
-    global_var.pos_x_y.y = 1;
+    //---------------------------
+    global_var_p = &global_var;
+    global_var_p->ghost_var_p = &ghost_var;
+    global_var_p->pos_x_y_p = &pos_x_y;
+    global_var_p->block_var_p = &block_var;
+    //---------------------------
 
-    global_var.block_var.count = 0;
-    global_var.block_var.rotate = 0;
-    global_var.block_var.which_block = 0;
-    global_var.block_var.total_score = 0;
-    global_var.block_var.preview_block_num = 1;
-    global_var.block_var.overlap_check_for_ghost = 1;
+    global_var_p->pos_x_y_p->x = 3;
+    global_var_p->pos_x_y_p->y = 1;
+
+    global_var_p->block_var_p->count = 0;
+    global_var_p->block_var_p->rotate = 0;
+    global_var_p->block_var_p->which_block = 0;
+    global_var_p->block_var_p->total_score = 0;
+    global_var_p->block_var_p->preview_block_num = 1;
+    global_var_p->block_var_p->overlap_check_for_ghost = 1;
+
+
  }
 
 void pointer_func()
@@ -933,19 +773,14 @@ void main()
 
     //pointer_func();
 
-    //serial_func_init();
-    ////const char* serial_data = "hoha";
-    //serial_write("haha");
-
-    //while (1);
     //------------------------------
     make_background();
     make_background_value();
     preview_block();
     caculate_score(0);
     //------------------------------
-    make_block(global_var.pos_x_y.x, global_var.pos_x_y.y);
-    ghost_block(global_var.pos_x_y.x, global_var.pos_x_y.y);
+    make_block(global_var_p->pos_x_y_p->x, global_var_p->pos_x_y_p->y);
+    ghost_block(global_var.pos_x_y_p->x, global_var.pos_x_y_p->y);
     //int overlap_check_for_ghost_after = find_y_for_ghost_block(x, y);
     //make_ghost_block(x, y + overlap_check_for_ghost_after);
     //------------------------------
@@ -959,16 +794,16 @@ void main()
 
             if (key == 'a')
             {
-                int overlap_count = overlap_check(global_var.pos_x_y.x-1, global_var.pos_x_y.y);
+                int overlap_count = overlap_check(global_var_p->pos_x_y_p->x-1, global_var_p->pos_x_y_p->y);
                 if (overlap_count == 0)
                 {
                     //int overlap_check_for_ghost_before = find_y_for_ghost_block(x, y);
                     //delete_ghost_block(x, y + overlap_check_for_ghost_before);
 
-                    delete_block(global_var.pos_x_y.x, global_var.pos_x_y.y);
-                    global_var.pos_x_y.x--;
-                    ghost_block(global_var.pos_x_y.x, global_var.pos_x_y.y);
-                    make_block(global_var.pos_x_y.x, global_var.pos_x_y.y);
+                    delete_block(global_var_p->pos_x_y_p->x, global_var_p->pos_x_y_p->y);
+                    global_var.pos_x_y_p->x--;
+                    ghost_block(global_var.pos_x_y_p->x, global_var.pos_x_y_p->y);
+                    make_block(global_var.pos_x_y_p->x, global_var.pos_x_y_p->y);
 
                     //ghost_block();
                     //delete_ghost_block(prev_x, prev_ghost_y);
@@ -979,16 +814,16 @@ void main()
             }
             else if (key == 'd')
             {
-                int overlap_count = overlap_check(global_var.pos_x_y.x + 1, global_var.pos_x_y.y);
+                int overlap_count = overlap_check(global_var.pos_x_y_p->x + 1, global_var.pos_x_y_p->y);
                 if (overlap_count == 0)
                 {
                     //int overlap_check_for_ghost_before = find_y_for_ghost_block(x, y);
                     //delete_ghost_block(x, y + overlap_check_for_ghost_before);
 
-                    delete_block(global_var.pos_x_y.x, global_var.pos_x_y.y);
-                    global_var.pos_x_y.x++;
-                    ghost_block(global_var.pos_x_y.x, global_var.pos_x_y.y);
-                    make_block(global_var.pos_x_y.x, global_var.pos_x_y.y);
+                    delete_block(global_var.pos_x_y_p->x, global_var.pos_x_y_p->y);
+                    global_var.pos_x_y_p->x++;
+                    ghost_block(global_var.pos_x_y_p->x, global_var.pos_x_y_p->y);
+                    make_block(global_var.pos_x_y_p->x, global_var.pos_x_y_p->y);
 
                     //ghost_block();
                     //delete_ghost_block(prev_x, prev_ghost_y);
@@ -998,12 +833,12 @@ void main()
             }
             else if (key == 's')
             {
-                int overlap_count = overlap_check(global_var.pos_x_y.x, global_var.pos_x_y.y + 1);
+                int overlap_count = overlap_check(global_var.pos_x_y_p->x, global_var.pos_x_y_p->y + 1);
                 if (overlap_count == 0)
                 {
-                    delete_block(global_var.pos_x_y.x, global_var.pos_x_y.y);
-                    global_var.pos_x_y.y++;
-                    make_block(global_var.pos_x_y.x, global_var.pos_x_y.y);
+                    delete_block(global_var.pos_x_y_p->x, global_var.pos_x_y_p->y);
+                    global_var.pos_x_y_p->y++;
+                    make_block(global_var.pos_x_y_p->x, global_var.pos_x_y_p->y);
                 }
             }
             else if (key == 'w')
@@ -1015,17 +850,17 @@ void main()
                 //int overlap_check_for_ghost_before = find_y_for_ghost_block(x, y);
                 //delete_ghost_block(x, y + overlap_check_for_ghost_before);
 
-                int overlap_count = overlap_check_rotate(global_var.pos_x_y.x, global_var.pos_x_y.y, global_var.block_var.rotate);
+                int overlap_count = overlap_check_rotate(global_var_p->pos_x_y_p->x, global_var_p->pos_x_y_p->y, global_var_p->block_var_p->rotate);
                 if (overlap_count == 0)
                 {
-                    delete_block(global_var.pos_x_y.x, global_var.pos_x_y.y);
-                    global_var.block_var.rotate++;
-                    if (global_var.block_var.rotate == 4)
+                    delete_block(global_var.pos_x_y_p->x, global_var.pos_x_y_p->y);
+                    global_var_p->block_var_p->rotate++;
+                    if (global_var_p->block_var_p->rotate == 4)
                     {
-                        global_var.block_var.rotate = 0;
+                        global_var_p->block_var_p->rotate = 0;
                     }
-                    ghost_block(global_var.pos_x_y.x, global_var.pos_x_y.y);
-                    make_block(global_var.pos_x_y.x, global_var.pos_x_y.y);
+                    ghost_block(global_var.pos_x_y_p->x, global_var_p->pos_x_y_p->y);
+                    make_block(global_var.pos_x_y_p->x, global_var_p->pos_x_y_p->y);
                 }
 
                 //ghost_block();
@@ -1037,12 +872,12 @@ void main()
             {
                 while (1)
                 {
-                    int overlap_count = overlap_check(global_var.pos_x_y.x, global_var.pos_x_y.y + 1); // 임시로 아래쪽(y+1)을 overlap 이 있는지 체크한다.
+                    int overlap_count = overlap_check(global_var.pos_x_y_p->x, global_var.pos_x_y_p->y + 1); // 임시로 아래쪽(y+1)을 overlap 이 있는지 체크한다.
                     if (overlap_count == 0) // 아래쪽이 overlap 이 없을 때 블락을 지우고 그린다.
                     {
-                        delete_block(global_var.pos_x_y.x, global_var.pos_x_y.y);
-                        global_var.pos_x_y.y++;
-                        make_block(global_var.pos_x_y.x, global_var.pos_x_y.y);
+                        delete_block(global_var.pos_x_y_p->x, global_var.pos_x_y_p->y);
+                        global_var.pos_x_y_p->y++;
+                        make_block(global_var.pos_x_y_p->x, global_var.pos_x_y_p->y);
                     }
                     else
                     {
@@ -1061,21 +896,21 @@ void main()
             }
         }
         //----------------------------------
-        if (global_var.block_var.count == 30) // 10 ms * 100 = 1000 ms(1 SEC)
+        if (global_var_p->block_var_p->count == 30) // 10 ms * 100 = 1000 ms(1 SEC)
         {
-            global_var.block_var.count = 0;
+            global_var_p->block_var_p->count = 0;
             //-----------------
-            int overlap_count = overlap_check(global_var.pos_x_y.x, global_var.pos_x_y.y+1); // 임시로 아래쪽(y+1)을 overlap 이 있는지 체크한다.
+            int overlap_count = overlap_check(global_var_p->pos_x_y_p->x, global_var_p->pos_x_y_p->y+1); // 임시로 아래쪽(y+1)을 overlap 이 있는지 체크한다.
             if (overlap_count == 0) // 아래쪽이 overlap 이 없을 때 블락을 지우고 그린다.
             {
-                delete_block(global_var.pos_x_y.x, global_var.pos_x_y.y);
-                global_var.pos_x_y.y++;
-                make_block(global_var.pos_x_y.x, global_var.pos_x_y.y);
+                delete_block(global_var.pos_x_y_p->x, global_var.pos_x_y_p->y);
+                global_var.pos_x_y_p->y++;
+                make_block(global_var.pos_x_y_p->x, global_var.pos_x_y_p->y);
             }
             else // 블락이 바닥에 닿았을 때 블락을 새로 내린다.
             {
                 //----------------------
-                insert_block(global_var.pos_x_y.x, global_var.pos_x_y.y);  // background 에 블락값을 넣는다.
+                insert_block(global_var.pos_x_y_p->x, global_var.pos_x_y_p->y);  // background 에 블락값을 넣는다.
                 make_background_value();  // 백그운드 값을 출력한다.
                 //----------------------
                 // 각 라인을 체크하여 10개가 찼으면 그 줄을 지우고 내린다.
@@ -1085,32 +920,32 @@ void main()
                 }                              
                 //----------------------
                 // 새로 내리기 위한 초기화 작업.
-                global_var.pos_x_y.x = 3;
-                global_var.pos_x_y.y = 1;
-                global_var.block_var.rotate = 0;
+                global_var.pos_x_y_p->x = 3;
+                global_var.pos_x_y_p->y = 1;
+                global_var.block_var_p->rotate = 0;
                 //----------------------
                 // preview block 과 현재 블락의 인덱스 값을 생성한다.
-                global_var.block_var.which_block = global_var.block_var.preview_block_num;
-                global_var.block_var.preview_block_num++;
-                if (global_var.block_var.preview_block_num == block_number_counting)
+                global_var.block_var_p->which_block = global_var.block_var_p->preview_block_num;
+                global_var.block_var_p->preview_block_num++;
+                if (global_var.block_var_p->preview_block_num == block_number_counting)
                 {
-                    global_var.block_var.preview_block_num = 0;
+                    global_var_p->block_var_p->preview_block_num = 0;
                 }
                 preview_block();
                 //----------------------
                 // 바닥에 닿았을 때 바로 블락을 만든다.
-                make_block(global_var.pos_x_y.x, global_var.pos_x_y.y);
+                make_block(global_var.pos_x_y_p->x, global_var_p->pos_x_y_p->y);
 
                 // 바닥에 닿았을 때 바로 ghost block 을 만든다.
-                int overlap_check_for_ghost_after = find_y_for_ghost_block(global_var.pos_x_y.x, global_var.pos_x_y.y);
-                make_ghost_block(global_var.pos_x_y.x, global_var.pos_x_y.y + overlap_check_for_ghost_after);
+                int overlap_check_for_ghost_after = find_y_for_ghost_block(global_var.pos_x_y_p->x, global_var_p->pos_x_y_p->y);
+                make_ghost_block(global_var.pos_x_y_p->x, global_var.pos_x_y_p->y + overlap_check_for_ghost_after);
                 //----------------------
             }
             //-----------------
             
         }
         //----------------------------------
-        global_var.block_var.count++;
+        global_var_p->block_var_p->count++;
         Sleep(10);
         //----------------------------------
     }
