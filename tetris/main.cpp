@@ -474,7 +474,7 @@ void make_ghost_block(int x, int y) // x, y : 백그라운드에서 블락 제일 왼쪽/위를
     {
         for (int i = 0; i < 4; i++) // i : 세로줄 출력
         {
-            if (block[which_block][0][j][i] == 1)
+            if (block[which_block][rotate][j][i] == 1)
             {
                 gotoxy(i + x, j + y);
                 setcolor(8, 0);  // red color
@@ -527,14 +527,6 @@ void delete_ghost_block(int x, int y)
         {
             if (block[which_block][rotate][j][i] == 1)
             {
-                //if (background[j + y][i + x] > 1)
-                //{
-                //    gotoxy(i + x, j + y);
-                //    setcolor(7, 0);  // 7 : gray color
-                //    printf("-");
-                //}
-                //else 
-                
                 if (background[j + y][i + x] == 0)
                 {
                     gotoxy(i + x, j + y);
@@ -695,7 +687,7 @@ void preview_block()
 }
 
 
-int ghost_block(int x, int y)
+int find_y_for_ghost_block(int x, int y)
 {
     overlap_check_for_ghost = 1;
 
@@ -757,7 +749,11 @@ void main()
     make_background_value();
     preview_block();
     caculate_score(0);
-    ghost_block(x, y);
+    //ghost_block(x, y);
+
+    int overlap_check_for_ghost_after = find_y_for_ghost_block(x, y);
+    make_ghost_block(x, y + overlap_check_for_ghost_after);
+
 
     //make_block(x, y);
 
@@ -773,15 +769,15 @@ void main()
                 int overlap_count = overlap_check(x-1, y);
                 if (overlap_count == 0)
                 {
-                    int overlap_check_for_ghost_1 = ghost_block(x, y);
-                    delete_ghost_block(x, y + overlap_check_for_ghost_1);
+                    int overlap_check_for_ghost_before = find_y_for_ghost_block(x, y);
+                    delete_ghost_block(x, y + overlap_check_for_ghost_before);
 
                     delete_block(x, y);
                     x--;
                     make_block(x, y);
 
-                    overlap_check_for_ghost_1 = ghost_block(x, y);
-                    make_ghost_block(x, y + overlap_check_for_ghost_1);
+                    int overlap_check_for_ghost_after = find_y_for_ghost_block(x, y);
+                    make_ghost_block(x, y + overlap_check_for_ghost_after);
                     
                 }
             }
@@ -790,15 +786,15 @@ void main()
                 int overlap_count = overlap_check(x + 1, y);
                 if (overlap_count == 0)
                 {
-                    int overlap_check_for_ghost_1 = ghost_block(x, y);
-                    delete_ghost_block(x, y + overlap_check_for_ghost_1);
+                    int overlap_check_for_ghost_before = find_y_for_ghost_block(x, y);
+                    delete_ghost_block(x, y + overlap_check_for_ghost_before);
 
                     delete_block(x, y);
                     x++;
                     make_block(x, y);
 
-                    overlap_check_for_ghost_1 = ghost_block(x, y);
-                    make_ghost_block(x, y + overlap_check_for_ghost_1);
+                    overlap_check_for_ghost_after = find_y_for_ghost_block(x, y);
+                    make_ghost_block(x, y + overlap_check_for_ghost_after);
                 }
             }
             else if (key == 's')
@@ -817,6 +813,9 @@ void main()
             }
             else if (key == 'r')
             {
+                int overlap_check_for_ghost_before = find_y_for_ghost_block(x, y);
+                delete_ghost_block(x, y + overlap_check_for_ghost_before);
+
                 int overlap_count = overlap_check_rotate(x, y, rotate);
                 if (overlap_count == 0)
                 {
@@ -828,6 +827,9 @@ void main()
                     }
                     make_block(x, y);
                 }
+
+                int overlap_check_for_ghost_after = find_y_for_ghost_block(x, y);
+                make_ghost_block(x, y + overlap_check_for_ghost_after);
             }
             else if (key == ' ')
             {
@@ -892,6 +894,11 @@ void main()
                     preview_block_num = 0;
                 }
                 preview_block();
+                //----------------------
+                make_block(x, y);
+
+                int overlap_check_for_ghost_after = find_y_for_ghost_block(x, y);
+                make_ghost_block(x, y + overlap_check_for_ghost_after);
                 //----------------------
             }
             //-----------------
